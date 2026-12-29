@@ -28,7 +28,6 @@ from phantom.base_connector import BaseConnector
 # Local imports
 import tufinsecuretrack_consts as consts
 
-
 # Dictionary that maps each error code with its corresponding message
 ERROR_RESPONSE_DICT = {
     consts.TUFINSECURETRACK_REST_RESP_UNAUTHORIZED: consts.TUFINSECURETRACK_REST_RESP_UNAUTHORIZED_MSG,
