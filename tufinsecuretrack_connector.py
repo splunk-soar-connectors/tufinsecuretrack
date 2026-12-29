@@ -151,20 +151,29 @@ class TufinSecureTrackConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            self.debug_print(consts.TUFINSECURETRACK_ERR_API_UNSUPPORTED_METHOD.format(method=method))
+            self.debug_print(
+                consts.TUFINSECURETRACK_ERR_API_UNSUPPORTED_METHOD.format(method=method)
+            )
             # set the action_result status to error, the handler function will most probably return as is
             return action_result.set_status(
-                phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_API_UNSUPPORTED_METHOD.format(method=method)
+                phantom.APP_ERROR,
+                consts.TUFINSECURETRACK_ERR_API_UNSUPPORTED_METHOD.format(method=method),
             ), response_data
         except Exception as e:
             self.debug_print(consts.TUFINSECURETRACK_EXCEPTION_OCCURRED, e)
             # set the action_result status to error, the handler function will most probably return as is
-            return action_result.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_EXCEPTION_OCCURRED, e), response_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.TUFINSECURETRACK_EXCEPTION_OCCURRED, e
+            ), response_data
 
         # Make the call
         try:
             response = request_func(
-                f"{self._url}{endpoint}", params=params, auth=(self._username, self._password), verify=self._verify_server_cert, timeout=timeout
+                f"{self._url}{endpoint}",
+                params=params,
+                auth=(self._username, self._password),
+                verify=self._verify_server_cert,
+                timeout=timeout,
             )
 
             response_content = response.content
@@ -180,7 +189,11 @@ class TufinSecureTrackConnector(BaseConnector):
                 if response is not None:
                     action_result.add_debug_data({"r_status_code": response.status_code})
                     action_result.add_debug_data(
-                        {"r_text": response_content[: consts.TUFINSECURETRACK_DEBUG_RESPONSE_BYTES].decode(errors="replace")}
+                        {
+                            "r_text": response_content[
+                                : consts.TUFINSECURETRACK_DEBUG_RESPONSE_BYTES
+                            ].decode(errors="replace")
+                        }
                     )
                     action_result.add_debug_data({"r_headers": response.headers})
                 else:
@@ -189,7 +202,9 @@ class TufinSecureTrackConnector(BaseConnector):
         except Exception as e:
             self.debug_print(consts.TUFINSECURETRACK_ERR_SERVER_CONNECTION, e)
             # set the action_result status to error, the handler function will most probably return as is
-            return action_result.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_SERVER_CONNECTION, e), response_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_SERVER_CONNECTION, e
+            ), response_data
 
         # Try parsing the json
         try:
@@ -199,7 +214,9 @@ class TufinSecureTrackConnector(BaseConnector):
             elif "xml" in content_type:
                 lowered_content = response_content.lower()
                 if b"<!doctype" in lowered_content or b"<!entity" in lowered_content:
-                    return action_result.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_UNSAFE_XML), response_data
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_UNSAFE_XML
+                    ), response_data
                 response_data = xmltodict.parse(response_content)
             elif "html" in content_type:
                 response_data = self._process_html_response(response)
@@ -207,7 +224,9 @@ class TufinSecureTrackConnector(BaseConnector):
                 response_data = response.text
         except Exception as e:
             # r.text is guaranteed to be NON None, it will be empty, but not None
-            response_preview = response_content[: consts.TUFINSECURETRACK_DEBUG_RESPONSE_BYTES].decode(errors="replace")
+            response_preview = response_content[
+                : consts.TUFINSECURETRACK_DEBUG_RESPONSE_BYTES
+            ].decode(errors="replace")
             msg_string = consts.TUFINSECURETRACK_ERR_JSON_PARSE.format(raw_text=response_preview)
             self.debug_print(msg_string, e)
             # set the action_result status to error, the handler function will most probably return as is
@@ -220,10 +239,17 @@ class TufinSecureTrackConnector(BaseConnector):
             if isinstance(response_data, dict):
                 message = response_data.get("result", {}).get("message", message)
 
-            self.debug_print(consts.TUFINSECURETRACK_ERR_FROM_SERVER.format(status=response.status_code, detail=message))
+            self.debug_print(
+                consts.TUFINSECURETRACK_ERR_FROM_SERVER.format(
+                    status=response.status_code, detail=message
+                )
+            )
             # set the action_result status to error, the handler function will most probably return as is
             return action_result.set_status(
-                phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_FROM_SERVER, status=response.status_code, detail=message
+                phantom.APP_ERROR,
+                consts.TUFINSECURETRACK_ERR_FROM_SERVER,
+                status=response.status_code,
+                detail=message,
             ), response_data
 
         # In case of success scenario
@@ -231,7 +257,9 @@ class TufinSecureTrackConnector(BaseConnector):
             # If response obtained is not in json format
             if not isinstance(response_data, dict):
                 self.debug_print(consts.TUFINSECURETRACK_UNEXPECTED_RESPONSE)
-                return action_result.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_UNEXPECTED_RESPONSE), response_data
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.TUFINSECURETRACK_UNEXPECTED_RESPONSE
+                ), response_data
 
             response_data = {consts.TUFINSECURETRACK_REST_RESPONSE: response_data}
             return phantom.APP_SUCCESS, response_data
@@ -244,11 +272,18 @@ class TufinSecureTrackConnector(BaseConnector):
             message = response_data.get("result", {}).get("message", message)
 
         # If response code is unknown
-        self.debug_print(consts.TUFINSECURETRACK_ERR_FROM_SERVER.format(status=response.status_code, detail=message))
+        self.debug_print(
+            consts.TUFINSECURETRACK_ERR_FROM_SERVER.format(
+                status=response.status_code, detail=message
+            )
+        )
         # All other response codes from REST call
         # Set the action_result status to error, the handler function will most probably return as is
         return action_result.set_status(
-            phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_FROM_SERVER, status=response.status_code, detail=message
+            phantom.APP_ERROR,
+            consts.TUFINSECURETRACK_ERR_FROM_SERVER,
+            status=response.status_code,
+            detail=message,
         ), response_data
 
     def _process_html_response(self, response):
@@ -288,10 +323,14 @@ class TufinSecureTrackConnector(BaseConnector):
         action_result = ActionResult()
 
         self.save_progress(consts.TUFINSECURETRACK_CONNECTION_TEST_MSG)
-        self.save_progress(f"Configured URL: {self._url}{consts.TUFINSECURETRACK_TEST_CONNECTIVITY_ENDPOINT}")
+        self.save_progress(
+            f"Configured URL: {self._url}{consts.TUFINSECURETRACK_TEST_CONNECTIVITY_ENDPOINT}"
+        )
 
         # making call
-        ret_value, _ = self._make_rest_call(consts.TUFINSECURETRACK_TEST_CONNECTIVITY_ENDPOINT, action_result, timeout=30)
+        ret_value, _ = self._make_rest_call(
+            consts.TUFINSECURETRACK_TEST_CONNECTIVITY_ENDPOINT, action_result, timeout=30
+        )
 
         # something went wrong
         if phantom.is_fail(ret_value):
@@ -299,7 +338,9 @@ class TufinSecureTrackConnector(BaseConnector):
             self.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_TEST_CONNECTIVITY_FAILED)
             return action_result.get_status()
 
-        self.set_status_save_progress(phantom.APP_SUCCESS, consts.TUFINSECURETRACK_TEST_CONNECTIVITY_PASS)
+        self.set_status_save_progress(
+            phantom.APP_SUCCESS, consts.TUFINSECURETRACK_TEST_CONNECTIVITY_PASS
+        )
 
         return action_result.get_status()
 
@@ -325,7 +366,9 @@ class TufinSecureTrackConnector(BaseConnector):
         # when no match of given IP/subnet found
         if not network_ids:
             self.debug_print(consts.TUFINSECURETRACK_JSON_INVALID_IP_ADDRESS)
-            return action_result.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_JSON_INVALID_IP_ADDRESS)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.TUFINSECURETRACK_JSON_INVALID_IP_ADDRESS
+            )
 
         rules_list = []
         is_blocked = None
@@ -341,7 +384,15 @@ class TufinSecureTrackConnector(BaseConnector):
                 return action_result.get_status()
 
             rule = rule_response[consts.TUFINSECURETRACK_REST_RESPONSE]["rules"].get("rule", {})
-            dict_to_list = ["dst_network", "src_network", "additional_parameter", "install", "dst_service", "application", "users"]
+            dict_to_list = [
+                "dst_network",
+                "src_network",
+                "additional_parameter",
+                "install",
+                "dst_service",
+                "application",
+                "users",
+            ]
 
             if rule and isinstance(rule, dict):
                 rule = [rule]
@@ -359,7 +410,10 @@ class TufinSecureTrackConnector(BaseConnector):
         for rule_data in sorted_rule_list:
             first_rules_by_device.setdefault(rule_data.get("device_id"), rule_data)
 
-        device_verdicts = [self._classify_rule_action(rule_data.get("action")) for rule_data in first_rules_by_device.values()]
+        device_verdicts = [
+            self._classify_rule_action(rule_data.get("action"))
+            for rule_data in first_rules_by_device.values()
+        ]
         if device_verdicts and all(verdict is not None for verdict in device_verdicts):
             is_blocked = all(verdict is False for verdict in device_verdicts)
 
@@ -367,7 +421,9 @@ class TufinSecureTrackConnector(BaseConnector):
             action_result.add_data(data)
 
         if not action_result.get_data_size():
-            return action_result.set_status(phantom.APP_SUCCESS, consts.TUFINSECURETRACK_NO_FIREWALL_RULE_CONFIGURED)
+            return action_result.set_status(
+                phantom.APP_SUCCESS, consts.TUFINSECURETRACK_NO_FIREWALL_RULE_CONFIGURED
+            )
 
         # Update summary data
         if is_blocked is not None:
@@ -391,7 +447,9 @@ class TufinSecureTrackConnector(BaseConnector):
         protocol = (param.get(consts.TUFINSECURETRACK_JSON_PROTOCOL, "any")).lower()
 
         if src_ip == "any" and dest_ip == "any":
-            return action_result.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_MANDATORY_IP_PARAM)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.TUFINSECURETRACK_MANDATORY_IP_PARAM
+            )
 
         # Getting optional parameter
         port = param.get(consts.TUFINSECURETRACK_JSON_PORT)
@@ -403,12 +461,20 @@ class TufinSecureTrackConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_ERROR, "Invalid port value.")
 
             if port < 0:
-                return action_result.set_status(phantom.APP_ERROR, "Port values cannot be negative numbers. Please specify a valid port value.")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Port values cannot be negative numbers. Please specify a valid port value.",
+                )
 
             protocol = f"{protocol}:{port}"
 
         # Set params to get firewall rules that allow traffic
-        params = {"device_ids": "any", "sources": src_ip, "destinations": dest_ip, "services": protocol}
+        params = {
+            "device_ids": "any",
+            "sources": src_ip,
+            "destinations": dest_ip,
+            "services": protocol,
+        }
 
         status, is_allowed_traffic = self._get_matching_rule(params, action_result)
 
@@ -432,7 +498,9 @@ class TufinSecureTrackConnector(BaseConnector):
         is_allowed_traffic = None
 
         # Querying endpoint to get firewall rule
-        ip_res_status, ip_response = self._make_rest_call(consts.TUFINSECURETRACK_MATCHING_RULE_ENDPOINT, action_result, params=params)
+        ip_res_status, ip_response = self._make_rest_call(
+            consts.TUFINSECURETRACK_MATCHING_RULE_ENDPOINT, action_result, params=params
+        )
 
         # something went wrong
         if phantom.is_fail(ip_res_status):
@@ -441,10 +509,19 @@ class TufinSecureTrackConnector(BaseConnector):
         ip_response = ip_response[consts.TUFINSECURETRACK_REST_RESPONSE]
 
         res_device_and_bindings = (
-            ip_response.get("policy_analysis_query_result", {}).get("devices_and_bindings", {}).get("device_and_bindings", {})
+            ip_response.get("policy_analysis_query_result", {})
+            .get("devices_and_bindings", {})
+            .get("device_and_bindings", {})
         )
 
-        dict_to_list = ["dst_network", "src_network", "dst_service", "application", "users", "install"]
+        dict_to_list = [
+            "dst_network",
+            "src_network",
+            "dst_service",
+            "application",
+            "users",
+            "install",
+        ]
 
         if isinstance(res_device_and_bindings, dict):
             res_device_and_bindings = [res_device_and_bindings]
@@ -476,7 +553,10 @@ class TufinSecureTrackConnector(BaseConnector):
         for rule_data in sorted_rule_list:
             first_rules_by_device.setdefault(rule_data.get("device_id"), rule_data)
 
-        device_verdicts = [self._classify_rule_action(rule_data.get("action")) for rule_data in first_rules_by_device.values()]
+        device_verdicts = [
+            self._classify_rule_action(rule_data.get("action"))
+            for rule_data in first_rules_by_device.values()
+        ]
         if any(verdict is True for verdict in device_verdicts):
             is_allowed_traffic = True
         elif device_verdicts and all(verdict is False for verdict in device_verdicts):
@@ -505,13 +585,17 @@ class TufinSecureTrackConnector(BaseConnector):
             params = {}
             params.update({"filter": "subnet", query_param: ip_address})
 
-            res_status, response = self._make_rest_call(consts.TUFINSECURETRACK_NETWORK_OBJECT_ENDPOINT, action_result, params=params)
+            res_status, response = self._make_rest_call(
+                consts.TUFINSECURETRACK_NETWORK_OBJECT_ENDPOINT, action_result, params=params
+            )
 
             # something went wrong
             if phantom.is_fail(res_status):
                 return action_result.get_status(), None
 
-            network_object = response[consts.TUFINSECURETRACK_REST_RESPONSE]["network_objects"].get("network_object", [])
+            network_object = response[consts.TUFINSECURETRACK_REST_RESPONSE]["network_objects"].get(
+                "network_object", []
+            )
 
             # Getting network IDs to fetch corresponding rule
             for nw_object in network_object:
@@ -534,15 +618,23 @@ class TufinSecureTrackConnector(BaseConnector):
                     ), None
 
                 params["start"] = curr_cnt
-                res_status, response = self._make_rest_call(consts.TUFINSECURETRACK_NETWORK_OBJECT_ENDPOINT, action_result, params=params)
+                res_status, response = self._make_rest_call(
+                    consts.TUFINSECURETRACK_NETWORK_OBJECT_ENDPOINT, action_result, params=params
+                )
                 # something went wrong
                 if phantom.is_fail(res_status):
                     return action_result.get_status(), None
 
-                network_objects = response[consts.TUFINSECURETRACK_REST_RESPONSE]["network_objects"].get("network_object", [])
-                page_size = response[consts.TUFINSECURETRACK_REST_RESPONSE]["network_objects"]["count"]
+                network_objects = response[consts.TUFINSECURETRACK_REST_RESPONSE][
+                    "network_objects"
+                ].get("network_object", [])
+                page_size = response[consts.TUFINSECURETRACK_REST_RESPONSE]["network_objects"][
+                    "count"
+                ]
                 if not network_objects or page_size <= 0:
-                    return action_result.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_PAGINATION_STALLED), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_PAGINATION_STALLED
+                    ), None
 
                 # Getting network IDs to fetch corresponding rule
                 for nw_object in network_objects:
@@ -553,7 +645,9 @@ class TufinSecureTrackConnector(BaseConnector):
 
                 next_count = curr_cnt + page_size
                 if next_count <= curr_cnt:
-                    return action_result.set_status(phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_PAGINATION_STALLED), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.TUFINSECURETRACK_ERR_PAGINATION_STALLED
+                    ), None
                 curr_cnt = next_count
                 page_count += 1
 

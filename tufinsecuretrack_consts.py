@@ -19,14 +19,22 @@ TUFINSECURETRACK_CONFIG_VERIFY_SSL = "verify_server_cert"
 TUFINSECURETRACK_ERR_API_UNSUPPORTED_METHOD = "Unsupported method {method}"
 TUFINSECURETRACK_EXCEPTION_OCCURRED = "Exception occurred"
 TUFINSECURETRACK_ERR_SERVER_CONNECTION = "Connection failed"
-TUFINSECURETRACK_ERR_JSON_PARSE = "Unable to parse the response into a dictionary.\nResponse text - {raw_text}"
-TUFINSECURETRACK_ERR_RESPONSE_TOO_LARGE = "Response exceeded the maximum supported size of {max_size} bytes"
-TUFINSECURETRACK_ERR_UNSAFE_XML = "XML response contains a prohibited document type or entity declaration"
+TUFINSECURETRACK_ERR_JSON_PARSE = (
+    "Unable to parse the response into a dictionary.\nResponse text - {raw_text}"
+)
+TUFINSECURETRACK_ERR_RESPONSE_TOO_LARGE = (
+    "Response exceeded the maximum supported size of {max_size} bytes"
+)
+TUFINSECURETRACK_ERR_UNSAFE_XML = (
+    "XML response contains a prohibited document type or entity declaration"
+)
 TUFINSECURETRACK_MAX_RESPONSE_BYTES = 20 * 1024 * 1024
 TUFINSECURETRACK_DEBUG_RESPONSE_BYTES = 4096
 TUFINSECURETRACK_MAX_PAGES = 1000
 TUFINSECURETRACK_ERR_PAGINATION_STALLED = "Network object pagination did not advance"
-TUFINSECURETRACK_ERR_PAGINATION_LIMIT = "Network object pagination exceeded the {max_pages}-page safety limit"
+TUFINSECURETRACK_ERR_PAGINATION_LIMIT = (
+    "Network object pagination exceeded the {max_pages}-page safety limit"
+)
 TUFINSECURETRACK_PERMISSIVE_ACTIONS = {"accept", "allow", "permit", "continue", "inline layer"}
 TUFINSECURETRACK_BLOCKING_ACTIONS = {"drop", "deny", "reject", "block"}
 TUFINSECURETRACK_ERR_FROM_SERVER = "API failed.\nStatus code: {status}\nDetail: {detail}"
@@ -56,5 +64,9 @@ TUFINSECURETRACK_JSON_PROTOCOL = "protocol"
 TUFINSECURETRACK_JSON_PORT = "port"
 TUFINSECURETRACK_UNEXPECTED_RESPONSE = "Expected response not found"
 TUFINSECURETRACK_NO_FIREWALL_RULE_CONFIGURED = "No matching rule found"
-TUFINSECURETRACK_MATCHING_RULE_ENDPOINT = "/securetrack/api/policy_analysis/query/matching_rules.json"
-TUFINSECURETRACK_MANDATORY_IP_PARAM = "One of the 'source_ip' or 'destination_ip' parameters need to be specified"
+TUFINSECURETRACK_MATCHING_RULE_ENDPOINT = (
+    "/securetrack/api/policy_analysis/query/matching_rules.json"
+)
+TUFINSECURETRACK_MANDATORY_IP_PARAM = (
+    "One of the 'source_ip' or 'destination_ip' parameters need to be specified"
+)
