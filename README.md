@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.0.0 <br>
 Product Vendor: Tufin <br>
 Product Name: Tufin SecureTrack <br>
-Minimum Product Version: 4.9.39220
+Minimum Product Version: 7.0.0
 
 This app supports investigative actions on Tufin SecureTrack
 
