@@ -300,7 +300,7 @@ class TufinSecureTrackConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         error_text = "".join([x for x in error_text if x in string.printable])
@@ -456,7 +456,7 @@ class TufinSecureTrackConnector(BaseConnector):
         if port:
             try:
                 port = int(port)
-            except:
+            except BaseException:
                 return action_result.set_status(phantom.APP_ERROR, "Invalid port value.")
 
             if port < 0:
@@ -600,7 +600,7 @@ class TufinSecureTrackConnector(BaseConnector):
             for nw_object in network_object:
                 try:
                     network_ids.update({nw_object["id"]: nw_object["device_id"]})
-                except:
+                except BaseException:
                     pass
 
             # Handling data more than 100
@@ -639,7 +639,7 @@ class TufinSecureTrackConnector(BaseConnector):
                 for nw_object in network_objects:
                     try:
                         network_ids.update({nw_object["id"]: nw_object["device_id"]})
-                    except:
+                    except BaseException:
                         pass
 
                 next_count = curr_cnt + page_size
@@ -669,7 +669,7 @@ class TufinSecureTrackConnector(BaseConnector):
         action = self.get_action_identifier()
         try:
             run_action = action_mapping[action]
-        except:
+        except BaseException:
             raise ValueError(f"action {action} is not supported")
 
         return run_action(param)
