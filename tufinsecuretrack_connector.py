@@ -1,4 +1,4 @@
-# File: tufinsecuretrack_connector.py
+# This source file is tufinsecuretrack_connector.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
